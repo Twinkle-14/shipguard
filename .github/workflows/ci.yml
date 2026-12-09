@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Hardening 1: the pipeline can only read the repo, nothing else
+permissions:
+  contents: read
+
+# Hardening 2: cancel older runs of the same branch
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # Hardening 3: a stuck job can't run forever
+    timeout-minutes: 10
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+        with:
+          # Hardening 4: don't leave the GitHub token on disk
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Installs exactly what package-lock.json says
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      # Hardening 5: fail if a dependency has a serious known vulnerability
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
