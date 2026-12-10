@@ -43,3 +43,17 @@ jobs:
       # Hardening 5: fail if a dependency has a serious known vulnerability
       - name: Audit dependencies
         run: npm audit --audit-level=high
+          secret-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Scan for secrets
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+                    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
