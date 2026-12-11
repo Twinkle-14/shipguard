@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShipGuard</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">ShipGuard <span class="tag">secure delivery</span></div>
+    <button id="logout" class="ghost" hidden>Log out</button>
+  </header>
+
+  <main id="login" class="narrow">
+    <h1>Sign in</h1>
+    <p class="muted">Enter the admin token to manage releases.</p>
+    <form id="login-form">
+      <label for="token">Admin token</label>
+      <input id="token" type="password" autocomplete="off" required>
+      <button type="submit">Sign in</button>
+    </form>
+    <p id="login-error" class="error" role="alert"></p>
+  </main>
+
+  <main id="app" hidden>
+    <div id="toast" class="toast" role="status"></div>
+
+    <section>
+      <h2>Delivery metrics</h2>
+      <div class="row">
+        <label for="svc-filter">Service</label>
+        <select id="svc-filter"></select>
+        <label for="days">Window</label>
+        <select id="days">
+          <option value="7">7 days</option>
+          <option value="30" selected>30 days</option>
+          <option value="90">90 days</option>
+        </select>
+      </div>
+      <div id="dora" class="cards"></div>
+    </section>
+
+    <section>
+      <h2>Releases</h2>
+      <div class="row">
+        <label for="status-filter">Status</label>
+        <select id="status-filter">
+          <option value="">All</option>
+          <option value="pending_approval">Waiting for approval</option>
+          <option value="canary">Canary</option>
+          <option value="live">Live</option>
+          <option value="rolled_back">Rolled back</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
+      <div id="deployments" class="list"></div>
+    </section>
+
+    <section>
+      <h2>Services</h2>
+      <div id="services" class="list"></div>
+      <details>
+        <summary>Add or update a service</summary>
+        <form id="service-form" class="grid">
+          <label for="s-name">Name</label>
+          <input id="s-name" placeholder="shipguard-app" required>
+          <label for="s-stable">Stable URL</label>
+          <input id="s-stable" type="url" placeholder="https://app-blue.onrender.com" required>
+          <label for="s-canary">Canary URL</label>
+          <input id="s-canary" type="url" placeholder="https://app-green.onrender.com" required>
+          <button type="submit">Save service</button>
+        </form>
+      </details>
+    </section>
+
+    <section>
+      <h2>Activity log</h2>
+      <div id="audit" class="list"></div>
+    </section>
+  </main>
+
+  <script src="/dashboard.js"></script>
+</body>
+</html>
