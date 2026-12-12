@@ -1,0 +1,12 @@
+name = "shipguard-router"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Your ShipGuard backend on Render (no trailing slash)
+SHIPGUARD_URL = "https://REPLACE-ME.onrender.com"
+# Must match the service name you added on the dashboard
+SERVICE_NAME = "shipguard-app"
+
+# The API key is a SECRET, never write it in this file. Set it with:
+#   npx wrangler secret put SHIPGUARD_API_KEY

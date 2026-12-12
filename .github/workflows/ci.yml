@@ -52,3 +52,41 @@ jobs:
         uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Registers the new commit as a release that waits for approval in ShipGuard.
+  # Stays switched off until you add the SHIPGUARD_URL variable in GitHub settings.
+  register-release:
+    needs: [test, secret-scan]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.SHIPGUARD_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Register release with ShipGuard
+        env:
+          SHIPGUARD_URL: ${{ vars.SHIPGUARD_URL }}
+          SERVICE_NAME: ${{ vars.SERVICE_NAME }}
+          SHIPGUARD_API_KEY: ${{ secrets.SHIPGUARD_API_KEY }}
+          SHA: ${{ github.sha }}
+          ACTOR: ${{ github.actor }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_TIME: ${{ github.event.head_commit.timestamp }}
+        run: |
+          set -euo pipefail
+          body=$(jq -n \
+            --arg service "$SERVICE_NAME" \
+            --arg sha "$SHA" \
+            --arg actor "$ACTOR" \
+            --arg repo "$REPO" \
+            --arg run_url "$RUN_URL" \
+            --arg commit_time "$COMMIT_TIME" \
+            '{service: $service, version: ("main-" + $sha[0:7]), commit_sha: $sha,
+              actor: $actor, repo: $repo, run_url: $run_url, commit_time: $commit_time}')
+          # --max-time is generous because Render's free plan sleeps and needs a minute to wake up
+          curl --fail-with-body --silent --show-error --max-time 120 --retry 2 --retry-delay 5 \
+            -X POST "$SHIPGUARD_URL/api/deployments" \
+            -H "x-api-key: $SHIPGUARD_API_KEY" \
+            -H "content-type: application/json" \
+            -d "$body"
